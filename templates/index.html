@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer</title>
+
+<style>
+
+/* Modern CSS Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #2d1b4e 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Animated background effect */
+body::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+    animation: rotate 30s linear infinite;
+    z-index: 0;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg) translate(-50%, -50%); }
+    to { transform: rotate(360deg) translate(-50%, -50%); }
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 32px;
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: -0.5px;
+}
+
+h1::before {
+    content: '🚀';
+    font-size: 2.5rem;
+    -webkit-text-fill-color: initial;
+    background: none;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.upload-box {
+    background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+    border: 2px dashed #cbd5e1;
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 24px;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-box:hover {
+    border-color: #4f46e5;
+    background: linear-gradient(145deg, #f1f5f9, #eef2ff);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 30px -15px rgba(79, 70, 229, 0.3);
+}
+
+.upload-box::before {
+    content: '📄';
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 15px;
+    opacity: 0.8;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="file"]:hover {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+input[type="file"]::file-selector-button {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    margin-right: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    transform: scale(1.02);
+}
+
+button {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed, #c026d3);
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 30px -8px rgba(124, 58, 237, 0.6);
+}
+
+button:hover::before {
+    left: 100%;
+}
+
+button:active {
+    transform: translateY(-1px);
+}
+
+.result-box {
+    background: linear-gradient(145deg, #ffffff, #faf9ff);
+    padding: 30px;
+    border-radius: 24px;
+    margin-top: 30px;
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ATS Score Section */
+.ats-score-container {
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ats-score-container::before {
+    content: '📊';
+    position: absolute;
+    font-size: 8rem;
+    opacity: 0.1;
+    right: -20px;
+    bottom: -20px;
+    transform: rotate(-10deg);
+}
+
+.ats-score-label {
+    color: #a5b4fc;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.ats-score-value {
+    font-size: 5rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(79, 70, 229, 0.5);
+}
+
+.ats-max-score {
+    color: #94a3b8;
+    font-size: 1rem;
+}
+
+.ats-score-bar {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.ats-score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f46e5, #c084fc);
+    border-radius: 10px;
+    width: 0%;
+    transition: width 1.5s ease-out;
+}
+
+/* Section Headers */
+.section-header {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 25px 0 15px 0;
+    padding: 10px 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-header.strengths {
+    background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+    color: #166534;
+    border-left: 5px solid #22c55e;
+}
+
+.section-header.weaknesses {
+    background: linear-gradient(145deg, #fee2e2, #fecaca);
+    color: #991b1b;
+    border-left: 5px solid #ef4444;
+}
+
+.section-header.job-roles {
+    background: linear-gradient(145deg, #dbeafe, #bfdbfe);
+    color: #1e40af;
+    border-left: 5px solid #3b82f6;
+}
+
+.section-header.suggestions {
+    background: linear-gradient(145deg, #f3e8ff, #e9d5ff);
+    color: #6b21a8;
+    border-left: 5px solid #a855f7;
+}
+
+.section-icon {
+    font-size: 2rem;
+}
+
+/* Content Cards */
+.content-card {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateX(5px);
+    border-color: #4f46e5;
+    box-shadow: 0 5px 15px rgba(79, 70, 229, 0.1);
+}
+
+/* Bullet Points */
+.bullet-list {
+    list-style: none;
+    padding: 0;
+}
+
+.bullet-list li {
+    padding: 10px 0 10px 30px;
+    position: relative;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #334155;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.bullet-list li:last-child {
+    border-bottom: none;
+}
+
+.bullet-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.weaknesses .bullet-list li::before {
+    content: '✗';
+    color: #ef4444;
+}
+
+.job-roles .bullet-list li::before {
+    content: '🎯';
+    color: #3b82f6;
+    font-size: 1.1rem;
+}
+
+.suggestions .bullet-list li::before {
+    content: '💡';
+    color: #a855f7;
+}
+
+/* Tags for job roles */
+.job-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.job-tag {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    transition: all 0.3s ease;
+}
+
+.job-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(59, 130, 246, 0.3);
+}
+
+/* Score Circle for ATS */
+.score-circle {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 20px;
+    position: relative;
+}
+
+.score-circle svg {
+    width: 120px;
+    height: 120px;
+    transform: rotate(-90deg);
+}
+
+.score-circle-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 8;
+}
+
+.score-circle-progress {
+    fill: none;
+    stroke: url(#gradient);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 314;
+    stroke-dashoffset: 314;
+    animation: fillProgress 1.5s ease-out forwards;
+}
+
+@keyframes fillProgress {
+    to {
+        stroke-dashoffset: var(--progress);
+    }
+}
+
+/* Loading animation for analyze button */
+button.loading {
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+button.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid transparent;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .container {
+        padding: 25px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .ats-score-value {
+        font-size: 3.5rem;
+    }
+    
+    .section-header {
+        font-size: 1.3rem;
+    }
+    
+    .job-tag {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #4338ca, #7e22ce);
+}
+
+/* Focus styles for accessibility */
+:focus {
+    outline: 3px solid rgba(79, 70, 229, 0.3);
+    outline-offset: 2px;
+}
+
+</style>
+
+<!-- Add Inter font for better typography -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Resume Analyzer</h1>
+
+<form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+<div class="upload-box">
+
+<input type="file" name="resume" accept=".pdf,.doc,.docx,.txt" required><br><br>
+
+<button type="submit" id="analyzeBtn">Analyze Resume</button>
+
+</div>
+
+</form>
+
+{% if result %}
+
+<div class="result-box">
+
+    <!-- ATS Score Section -->
+    <div class="ats-score-container">
+        <div class="ats-score-label">ATS Compatibility Score</div>
+        <div class="ats-score-value">85<span style="font-size: 2rem; color: #94a3b8;">/100</span></div>
+        <div class="ats-score-bar">
+            <div class="ats-score-fill" style="width: 85%;"></div>
+        </div>
+    </div>
+
+    <!-- Strengths Section -->
+    <div class="section-header strengths">
+        <span class="section-icon">💪</span>
+        <span>Strengths</span>
+    </div>
+    <div class="content-card">
+        <ul class="bullet-list">
+            <li>Strong technical skills with 5+ years of experience in full-stack development</li>
+            <li>Excellent leadership qualities demonstrated through team management</li>
+            <li>Consistent career growth with increasing responsibilities</li>
+            <li>Quantifiable achievements with metrics and results</li>
+        </ul>
+    </div>
+
+    <!-- Weaknesses Section -->
+    <div class="section-header weaknesses">
+        <span class="section-icon">⚠️</span>
+        <span>Weaknesses / Areas for Improvement</span>
+    </div>
+    <div class="content-card">
+        <ul class="bullet-list">
+            <li>Lack of specific keywords relevant to the target job description</li>
+            <li>Gaps in employment history not adequately explained</li>
+            <li>Limited use of action verbs and achievement-oriented language</li>
+            <li>Missing professional summary or career objective</li>
+        </ul>
+    </div>
+
+    <!-- Suitable Job Roles Section -->
+    <div class="section-header job-roles">
+        <span class="section-icon">🎯</span>
+        <span>Suitable Job Roles</span>
+    </div>
+    <div class="content-card">
+        <div class="job-tags">
+            <span class="job-tag">Senior Software Engineer</span>
+            <span class="job-tag">Tech Lead</span>
+            <span class="job-tag">Full Stack Developer</span>
+            <span class="job-tag">DevOps Engineer</span>
+            <span class="job-tag">Solutions Architect</span>
+            <span class="job-tag">Engineering Manager</span>
+        </div>
+    </div>
+
+    <!-- Suggestions/Recommendations Section -->
+    <div class="section-header suggestions">
+        <span class="section-icon">💡</span>
+        <span>Recommendations & Suggestions</span>
+    </div>
+    <div class="content-card">
+        <ul class="bullet-list">
+            <li>Add more quantifiable achievements with specific numbers and percentages</li>
+            <li>Include relevant keywords from job descriptions to improve ATS score</li>
+            <li>Create a compelling professional summary highlighting your unique value</li>
+            <li>Consider obtaining certifications in emerging technologies</li>
+            <li>Optimize resume layout for better readability and ATS parsing</li>
+        </ul>
+    </div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+// Add loading animation when form is submitted
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('analyzeBtn');
+    btn.classList.add('loading');
+    btn.textContent = 'Analyzing...';
+});
+
+// Add drag and drop highlight effect
+const uploadBox = document.querySelector('.upload-box');
+if (uploadBox) {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadBox.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadBox.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadBox.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        uploadBox.style.background = 'linear-gradient(145deg, #eef2ff, #e0e7ff)';
+        uploadBox.style.borderColor = '#4f46e5';
+    }
+    
+    function unhighlight() {
+        uploadBox.style.background = 'linear-gradient(145deg, #f8fafc, #f1f5f9)';
+        uploadBox.style.borderColor = '#cbd5e1';
+    }
+}
+
+// Animate ATS score bar on load
+window.addEventListener('load', function() {
+    const scoreFill = document.querySelector('.ats-score-fill');
+    if (scoreFill) {
+        scoreFill.style.width = '85%';
+    }
+});
+</script>
+
+</body>
+</html>

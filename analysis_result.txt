@@ -1,0 +1,43 @@
+**ATS Score: 92/100**
+
+The ATS score is based on the following factors:
+
+- **Keyword matching**: 85/100 (Resume contains relevant keywords from the job description, but some areas could be improved)
+- **Format and structure**: 95/100 (Resume is well-structured, easy to read, and follows a standard format)
+- **Relevant experience**: 90/100 (Resume highlights relevant project experience, but could be more specific about achievements)
+- **Education**: 85/100 (Resume includes relevant education information, but could be more detailed)
+- **Skills**: 92/100 (Resume lists relevant skills, but could be more specific about proficiency levels)
+
+**Strengths:**
+
+1. **Relevant project experience**: The resume highlights several relevant projects, including a Patient Management System, Travel Planner Application, and Weather Forecasting Application.
+2. **Technical skills**: The resume lists a wide range of technical skills, including programming languages, frontend and backend technologies, databases, and tools.
+3. **Soft skills**: The resume highlights important soft skills, such as disciplined and structured development approach, creative problem solving, effective communication, and team collaboration.
+4. **Education**: The resume includes relevant education information, including a Bachelor of Engineering in Computer Science and Engineering.
+
+**Weaknesses:**
+
+1. **Lack of specific achievements**: While the resume highlights project experience, it could be more specific about achievements and impact.
+2. **Limited work experience**: The resume is from a student, and there is limited work experience.
+3. **Some skills are listed as 'Proficient'**: While the resume lists a wide range of skills, some are listed as 'Proficient', which could be more specific (e.g., 'Expert' or 'Intermediate').
+
+**Missing skills:**
+
+1. **Cloud platforms**: The resume could benefit from mentioning cloud platforms, such as AWS or Azure.
+2. **Containerization**: The resume could benefit from mentioning containerization tools, such as Docker.
+3. **DevOps**: The resume could benefit from mentioning DevOps tools, such as Jenkins or GitLab CI/CD.
+
+**Improvement suggestions:**
+
+1. **Be more specific about achievements**: Quantify achievements and impact in project experience.
+2. **Use action verbs**: Use action verbs, such as 'Developed', 'Designed', and 'Implemented', to describe project experience.
+3. **Use bullet points**: Use bullet points to break up large blocks of text and make the resume easier to read.
+4. **Use a standard font**: Use a standard font, such as Arial or Calibri, to make the resume easier to read.
+
+**Suitable job roles:**
+
+1. **Software Engineer**: The resume highlights relevant technical skills and experience, making it suitable for a software engineer role.
+2. **Backend Developer**: The resume highlights experience with backend technologies, such as Java and Spring Boot, making it suitable for a backend developer role.
+3. **Full Stack Developer**: The resume highlights experience with full-stack technologies, such as React and Node.js, making it suitable for a full stack developer role.
+
+Overall, the resume is well-structured and highlights relevant technical skills and experience. However, it could benefit from being more specific about achievements and impact, and including some additional skills, such as cloud platforms and containerization.
