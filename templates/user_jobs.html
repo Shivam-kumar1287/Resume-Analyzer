@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Available Jobs - Resume Analyzer{% endblock %}
+
+{% block extra_css %}
+.job-grid {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.job-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.job-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    opacity: 0.8;
+}
+
+.job-card:hover {
+    transform: translateX(8px);
+    border-color: var(--primary);
+}
+
+.filter-bar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--surface);
+    padding: 1.5rem;
+    border-radius: 20px;
+    margin-bottom: 2.5rem;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.modal-content {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 600px;
+    padding: 2.5rem;
+    position: relative;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.upload-area:hover, .upload-area.dragging {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.05);
+}
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div style="margin-bottom: 3rem;">
+        <h1 class="gradient-text" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Explore Opportunities</h1>
+        <p style="color: var(--text-muted);">Find the perfect role that matches your skills and potential.</p>
+    </div>
+
+    <form method="get" action="/jobs" class="filter-bar glass">
+        <div style="flex: 1; min-width: 200px;">
+            <input type="text" name="title" placeholder="Job title, keywords..." value="{{ request.args.get('title','') }}">
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+            <input type="text" name="location" placeholder="City or Remote" value="{{ request.args.get('location','') }}">
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+            <input type="text" name="company" placeholder="Company name" value="{{ request.args.get('company','') }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="/jobs" class="btn btn-secondary">Clear</a>
+    </form>
+
+    <div id="successMessage"></div>
+
+    <div class="job-grid">
+        {% if jobs %}
+            {% for job in jobs %}
+                <div class="glass card job-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                                <h2 style="margin-bottom: 0;">{{ job.title }}</h2>
+                                {% if job.already_applied %}
+                                    <span class="badge badge-accepted" style="font-size: 0.7rem;">Applied</span>
+                                {% endif %}
+                            </div>
+                            <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                                <span>🏢 {{ job.company or 'Confidential' }}</span>
+                                <span>📍 {{ job.location or 'Remote' }}</span>
+                                <span>👥 {{ job.applicants }} Applicants</span>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">{{ job.created_at }}</span>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;">The Role</h4>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7;">{{ job.description }}</p>
+                    </div>
+
+                    <div style="margin-bottom: 2rem; background: var(--surface-light); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border);">
+                        <h4 style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;">Requirements</h4>
+                        <p style="color: var(--text); font-size: 0.9rem; white-space: pre-wrap;">{{ job.requirements }}</p>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end;">
+                        {% if job.already_applied %}
+                            <a href="{{ url_for('my_applications') }}" class="btn btn-secondary">View Application Status</a>
+                        {% else %}
+                            <button class="btn btn-primary" onclick="openApplyForm({{ job.id }}, '{{ job.title }}', '{{ job.company }}')">Apply with AI Analysis</button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="glass card" style="text-align: center; padding: 5rem 2rem;">
+                <span style="font-size: 4rem; display: block; margin-bottom: 1.5rem;">🔍</span>
+                <h2 style="margin-bottom: 0.5rem;">No matching jobs found</h2>
+                <p style="color: var(--text-muted);">Try broadening your search criteria or check back later.</p>
+                <a href="/jobs" class="btn btn-primary" style="margin-top: 2rem;">Show All Jobs</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Apply Modal -->
+<div id="applyModal" class="modal-overlay">
+    <div class="modal-content animate-fade-in">
+        <button onclick="closeApplyForm()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">✕</button>
+        
+        <div style="margin-bottom: 2rem;">
+            <h2 id="modalJobTitle" class="gradient-text" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Apply for Role</h2>
+            <p id="modalCompany" style="color: var(--text-muted);"></p>
+        </div>
+
+        <form id="applyForm">
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="margin-bottom: 1rem;">Upload your Resume (PDF Only)</label>
+                <div class="upload-area" id="dropZone">
+                    <input type="file" id="resumeFile" name="resume" accept=".pdf" style="display: none;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.8;">📄</div>
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">Drag & drop your file here</div>
+                    <div style="color: var(--text-muted); font-size: 0.85rem;">or <span style="color: var(--primary); font-weight: 600;">browse from computer</span></div>
+                    <div id="fileName" style="margin-top: 1rem; font-weight: 700; color: var(--primary); font-size: 0.9rem;"></div>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.75rem; text-align: center;">Our AI will instantly analyze your resume against this job's requirements.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem;">Submit & Analyze</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentJobId = null;
+
+    function openApplyForm(jobId, jobTitle, company) {
+        currentJobId = jobId;
+        document.getElementById("modalJobTitle").textContent = jobTitle;
+        document.getElementById("modalCompany").textContent = company ? `at ${company}` : '';
+        document.getElementById("applyModal").style.display = "flex";
+        document.getElementById("resumeFile").value = "";
+        document.getElementById("fileName").textContent = "";
+    }
+
+    function closeApplyForm() {
+        document.getElementById("applyModal").style.display = "none";
+    }
+
+    const dropZone = document.getElementById("dropZone");
+    const resumeFile = document.getElementById("resumeFile");
+
+    dropZone.addEventListener("click", () => resumeFile.click());
+    
+    ['dragenter', 'dragover'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragging');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragging');
+        });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+        resumeFile.files = e.dataTransfer.files;
+        updateFileName();
+    });
+
+    resumeFile.addEventListener("change", updateFileName);
+
+    function updateFileName() {
+        const file = resumeFile.files[0];
+        document.getElementById("fileName").textContent = file ? file.name : "";
+    }
+
+    document.getElementById("applyForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = e.target.querySelector('button');
+        
+        if (!resumeFile.files[0]) return alert("Please select a resume (PDF)");
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<div class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid white; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s infinite linear; margin-right: 8px;"></div> Analyzing Resume...';
+
+        const formData = new FormData();
+        formData.append("resume", resumeFile.files[0]);
+
+        try {
+            const response = await fetch(`/apply_job/${currentJobId}`, {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById("successMessage").innerHTML = `
+                    <div class="glass" style="background: rgba(34, 197, 94, 0.1); border: 1px solid var(--success); padding: 1.5rem; border-radius: 16px; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+                        <span style="font-size: 2rem;">✅</span>
+                        <div>
+                            <div style="font-weight: 700; color: var(--success);">Application successful!</div>
+                            <div style="font-size: 0.9rem;">Your ATS Compatibility Score: <strong style="font-size: 1.1rem;">${data.ats_score}%</strong></div>
+                        </div>
+                    </div>
+                `;
+                closeApplyForm();
+                setTimeout(() => window.location.href = "/my_applications", 2000);
+            } else {
+                alert("Error: " + data.error);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit & Analyze';
+            }
+        } catch (error) {
+            alert("Connection error occurred.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit & Analyze';
+        }
+    });
+
+    document.getElementById("applyModal").addEventListener("click", (e) => {
+        if (e.target.id === "applyModal") closeApplyForm();
+    });
+</script>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+{% endblock %}
